@@ -1,0 +1,300 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.wrap{padding:1rem 0;}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;}
+.toolbar input{flex:1;font-size:14px;}
+.export-btn{font-size:13px;font-weight:500;padding:7px 16px;border-radius:999px;border:0.5px solid #85B7EB;background:#E6F1FB;color:#0C447C;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;}
+.export-btn:hover{background:#dbeafe;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.tab{font-size:13px;font-weight:500;padding:6px 14px;border-radius:999px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;}
+.tab.active-all{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary);}
+.tab.active-timing{background:#E6F1FB;color:#0C447C;border-color:#85B7EB;}
+.tab.active-budget{background:#EAF3DE;color:#3B6D11;border-color:#97C459;}
+.tab.active-competitor{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;}
+.tab.active-noneed{background:#FAEEDA;color:#633806;border-color:#EF9F27;}
+.tab.active-trust{background:#FAECE7;color:#712B13;border-color:#F0997B;}
+.count{font-size:12px;color:var(--color-text-tertiary);margin-bottom:1rem;}
+.cards{display:flex;flex-direction:column;gap:8px;}
+.card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);background:var(--color-background-primary);overflow:hidden;}
+.card.editing{border-color:#378ADD;}
+.card-header{display:flex;align-items:center;padding:12px 16px;gap:10px;cursor:pointer;user-select:none;}
+.card-header:hover{background:var(--color-background-secondary);}
+.badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;}
+.badge-timing{background:#E6F1FB;color:#185FA5;}
+.badge-budget{background:#EAF3DE;color:#3B6D11;}
+.badge-competitor{background:#EEEDFE;color:#534AB7;}
+.badge-noneed{background:#FAEEDA;color:#854F0B;}
+.badge-trust{background:#FAECE7;color:#993C1D;}
+.obj-text{font-size:13.5px;color:var(--color-text-secondary);font-style:italic;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.edit-icon{font-size:15px;color:var(--color-text-tertiary);flex-shrink:0;padding:2px 4px;border-radius:6px;}
+.edit-icon:hover{background:var(--color-background-secondary);color:var(--color-text-primary);}
+.chev{font-size:16px;color:var(--color-text-tertiary);transition:transform 0.2s;flex-shrink:0;}
+.chev.open{transform:rotate(180deg);}
+.card-body{border-top:0.5px solid var(--color-border-tertiary);display:none;}
+.card-body.open{display:block;}
+.sec{padding:14px 16px;}
+.sec-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-text-tertiary);margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.lines p{font-size:15px;color:var(--color-text-primary);line-height:1.8;margin-bottom:6px;}
+.lines p:last-child{margin-bottom:0;}
+.closing-q{margin-top:12px;padding:10px 14px;border-left:2px solid #378ADD;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;background:#E6F1FB;font-size:14px;font-weight:500;color:#0C447C;line-height:1.6;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.pill{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);}
+.edit-form{padding:16px;}
+.edit-form label{font-size:12px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;margin-top:14px;}
+.edit-form label:first-child{margin-top:0;}
+.edit-form input,.edit-form textarea{width:100%;font-size:14px;padding:8px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical;line-height:1.6;font-family:inherit;}
+.edit-form textarea{min-height:72px;}
+.sub{font-size:12px;color:var(--color-text-tertiary);font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px;}
+.edit-actions{display:flex;gap:8px;margin-top:16px;}
+.btn{font-size:13px;font-weight:500;padding:7px 16px;border-radius:999px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;display:flex;align-items:center;gap:5px;}
+.btn-save{background:#EAF3DE;color:#3B6D11;border-color:#97C459;}
+.btn-cancel{background:var(--color-background-secondary);color:var(--color-text-secondary);}
+.empty{text-align:center;padding:2rem;font-size:14px;color:var(--color-text-tertiary);}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;font-size:13px;padding:8px 18px;border-radius:999px;opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+</style>
+
+<div class="wrap">
+  <div class="toolbar">
+    <i class="ti ti-search" aria-hidden="true" style="font-size:17px;color:var(--color-text-tertiary);flex-shrink:0;"></i>
+    <input type="text" id="search" placeholder="Search objections..." oninput="render()"/>
+    <button class="export-btn" onclick="exportHTML()"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="count" id="count"></div>
+  <div class="cards" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=["all","timing","budget","competitor","noneed","trust"];
+const LABELS={all:"All",timing:"Timing",budget:"Budget",competitor:"Competitor",noneed:"No need",trust:"Trust"};
+let tab="all",openCards=new Set(),editingIdx=null;
+
+let DATA=[
+  {cat:"timing",obj:"We're not looking at new tools right now.",lines:["Totally fair.","Most teams I talk to weren't looking either.","The ones that moved fastest knew exactly why their creative was underperforming before the budget ran out."],q:"How long does it take your team right now to figure out why a creative missed?",proofs:["90-second creative analysis","PepsiCo"]},
+  {cat:"timing",obj:"Come back in Q1.",lines:["I will.","But the brands that start Q1 ahead build their briefs before campaigns launch.","PepsiCo and Duolingo used Alison during planning to anchor their creative strategy to what actually worked last quarter."],q:"Is your team building Q1 briefs from performance data right now, or mostly instinct?",proofs:["PepsiCo","Duolingo"]},
+  {cat:"timing",obj:"We just launched a campaign. Bad time.",lines:["That's actually the best time.","Alison tells you what's working while the campaign is live.","Most teams find out three weeks later, after the budget's gone."],q:"How are you currently reading creative performance mid-flight?",proofs:["90-second analysis","2x ROAS"]},
+  {cat:"budget",obj:"We don't have budget for this.",lines:["Totally fair.","Most teams fund Alison from what they save on A/B testing.","50% reduction in test spend is the norm in the first 90 days."],q:"What do you currently spend per month on creative testing?",proofs:["50% A/B cost reduction","2x ROAS"]},
+  {cat:"budget",obj:"Already spent our martech budget.",lines:["Understood.","Who owns your paid media efficiency budget?","Most teams at your spend level pull Alison from there. It's a performance investment, not a software line."],q:"Who on your team owns creative performance ROI?",proofs:["2x ROAS","Meta teams","PepsiCo"]},
+  {cat:"budget",obj:"You're too expensive.",lines:["What are you comparing it to?","Most competitors charge for dashboards. Alison charges for decisions.","A 2x ROAS lift or 50% cut in A/B spend covers the cost fast."],q:"What's your monthly paid media budget across Meta and TikTok?",proofs:["2x ROAS","50% A/B cost reduction"]},
+  {cat:"budget",obj:"We're cutting costs across the board.",lines:["Makes sense.","Alison cuts A/B costs by 50% and improves ROAS.","If it saves more than it costs in 60 days, it's not a cost."],q:"What would a 2x ROAS lift be worth on your current media spend?",proofs:["50% A/B cost reduction","2x ROAS","Duolingo"]},
+  {cat:"competitor",obj:"We use VidMob.",lines:["VidMob is solid for post-campaign reporting.","Where teams get stuck is turning that report into a better brief fast enough.","Alison closes that loop: analysis to brief to video, one workflow."],q:"Are your creative and media teams working off the same data in real time?",proofs:["Duolingo","Brief + video generation"]},
+  {cat:"competitor",obj:"We use CreativeX.",lines:["CreativeX is strong on brand compliance and benchmarking.","Alison goes deeper: which specific hook, visual, or sound drove ROAS, tied to your actual numbers.","Then it generates the next brief from that data automatically."],q:"What does your team do after CreativeX flags something?",proofs:["Element-level tagging","Performance-driven brief generation"]},
+  {cat:"competitor",obj:"We use Motion.",lines:["Motion is great for creative dashboards.","Alison goes to the element level: hook, visual, CTA, audio, frame by frame.","Then it builds the next brief from that data automatically."],q:"When a creative tanks in Motion, what happens next in your workflow?",proofs:["AI brief and storyboard generation","Preflight Plus"]},
+  {cat:"competitor",obj:"We built something in-house.",lines:["In-house tools are built for what you knew last year.","That's not a knock. It's just the nature of internal builds.","Meta's creative teams benchmark against Alison for exactly that reason."],q:"How fast does your team go from an underperforming creative to a new brief?",proofs:["Meta teams","2x ROAS above baseline"]},
+  {cat:"competitor",obj:"We're happy with what we have.",lines:["Good to hear.","Most tools tell you which ad won.","Alison tells you which element drove it: hook, visual, sound, first three seconds."],q:"Does your current tool give you that level of breakdown?",proofs:["Frame-level tagging","Preflight Plus"]},
+  {cat:"noneed",obj:"Our creative team is performing well.",lines:["Good.","PepsiCo was performing when they came to us too.","They wanted to know what they were leaving on the table."],q:"Are your ROAS numbers outpacing the market, or just your own baseline?",proofs:["PepsiCo","2x ROAS above existing baseline"]},
+  {cat:"noneed",obj:"We have a strong creative team. Don't need AI.",lines:["Strong creative teams love Alison.","It's not a replacement. It's the data layer they've never had.","Duolingo said it didn't replace their instincts. It gave them proof they could defend to the media team."],q:"How does your creative team currently justify decisions to media or leadership?",proofs:["Duolingo","Element-level tagging"]},
+  {cat:"noneed",obj:"We do creative testing manually. It works.",lines:["It works. It's just slow and expensive.","Most teams spend 3 to 4 weeks and 30% of their test budget to get insights Alison surfaces in 90 seconds."],q:"What would your team do with that time back?",proofs:["90-second analysis","50% A/B cost reduction"]},
+  {cat:"noneed",obj:"We don't produce enough video to need this.",lines:["Alison works on static, video, carousel, everything.","And the insight from 10 ads is often enough to change how you brief the next 10."],q:"What's your current creative output per month across formats?",proofs:["Works across Meta, TikTok, Google, Snap"]},
+  {cat:"trust",obj:"Never heard of you.",lines:["We're selective.","PepsiCo, Duolingo, and Meta's internal creative teams are on the platform.","We work with brands spending serious money on paid media who want creative to stop being a guess."],q:"Who owns creative performance decisions on your team?",proofs:["PepsiCo","Duolingo","Meta teams"]},
+  {cat:"trust",obj:"AI creative tools haven't delivered for us before.",lines:["I'd want to know more.","Most AI creative tools generate content or report on it.","Alison connects element-level creative data to actual ROAS, then closes the loop to production."],q:"What specifically broke down last time?",proofs:["Preflight Plus","2x ROAS improvement"]},
+  {cat:"trust",obj:"Legal and data review would slow this down.",lines:["We make that easy.","SOC 2 compliant, no training on customer data, enterprise DPAs ready to go.","PepsiCo and Duolingo went through full review. I can send the security brief today."],q:"Who should I copy so your team has everything upfront?",proofs:["PepsiCo enterprise","Duolingo enterprise","SOC 2"]},
+  {cat:"trust",obj:"How do I know the data is accurate?",lines:["Fair question.","Every tag Alison applies connects to platform performance data you can verify in your own Ads Manager.","It's not modeled. It's matched to your actual numbers."],q:"What if we ran one live campaign through a demo so you can see it against your own data?",proofs:["Connected to Meta, TikTok, Google","PepsiCo validated"]},
+  {cat:"trust",obj:"We need to see an ROI case study first.",lines:["I can send three.","PepsiCo: 2x ROAS lift. Duolingo: cut creative testing cycles in half. Meta teams: use it as their internal benchmark."],q:"Who else is involved in the decision? I want to make sure the right people see the right case study.",proofs:["PepsiCo 2x ROAS","Duolingo testing cycles","Meta teams benchmark"]},
+  {cat:"trust",obj:"How long does implementation take?",lines:["Most teams are live in under a week.","No engineering required. Connects directly to your ad accounts.","First analysis runs in 90 seconds after setup."],q:"What does your current tool evaluation process look like?",proofs:["90-second time-to-insight","No engineering required"]}
+];
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escJS(s){return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\n/g,"\\n");}
+
+function getFiltered(){
+  const q=(document.getElementById("search").value||"").toLowerCase().trim();
+  return DATA.map((d,i)=>({...d,_i:i})).filter(d=>{
+    const mc=tab==="all"||d.cat===tab;
+    const mq=!q||d.obj.toLowerCase().includes(q)||d.lines.join(" ").toLowerCase().includes(q)||d.q.toLowerCase().includes(q);
+    return mc&&mq;
+  });
+}
+
+function render(){
+  const f=getFiltered();
+  document.getElementById("count").textContent=`${f.length} objection${f.length!==1?"s":""}`;
+  const list=document.getElementById("list");
+  if(!f.length){list.innerHTML=`<div class="empty">No matches.</div>`;return;}
+  list.innerHTML=f.map(d=>{
+    const i=d._i;
+    const isO=openCards.has(i);
+    const isE=editingIdx===i;
+    if(isE){
+      return`<div class="card editing">
+        <div class="card-header" onclick="toggleCard(${i})">
+          <span class="badge badge-${d.cat}">${LABELS[d.cat]}</span>
+          <span class="obj-text">"${esc(d.obj)}"</span>
+          <span style="font-size:12px;color:#185FA5;font-weight:500;flex-shrink:0;">Editing</span>
+        </div>
+        <div class="card-body open">
+          <div class="edit-form">
+            <label>Objection</label>
+            <input type="text" id="e-obj" value="${esc(d.obj)}"/>
+            <label>Response lines <span class="sub">(one per line)</span></label>
+            <textarea id="e-lines" rows="4">${d.lines.map(l=>esc(l)).join("\n")}</textarea>
+            <label>Closing question</label>
+            <input type="text" id="e-q" value="${esc(d.q)}"/>
+            <label>Proof points <span class="sub">(comma separated)</span></label>
+            <input type="text" id="e-proofs" value="${d.proofs.map(p=>esc(p)).join(", ")}"/>
+            <div class="edit-actions">
+              <button class="btn btn-save" onclick="saveEdit(${i})"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+              <button class="btn btn-cancel" onclick="cancelEdit()"><i class="ti ti-x" aria-hidden="true"></i> Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+    return`<div class="card">
+      <div class="card-header" onclick="toggleCard(${i})">
+        <span class="badge badge-${d.cat}">${LABELS[d.cat]}</span>
+        <span class="obj-text">"${esc(d.obj)}"</span>
+        <i class="ti ti-edit edit-icon" aria-label="Edit" onclick="event.stopPropagation();startEdit(${i})"></i>
+        <i class="ti ti-chevron-down chev ${isO?"open":""}" aria-hidden="true"></i>
+      </div>
+      <div class="card-body ${isO?"open":""}">
+        <div class="sec">
+          <div class="sec-label"><i class="ti ti-message-2" aria-hidden="true"></i> Say this</div>
+          <div class="lines">${d.lines.map(l=>`<p>${esc(l)}</p>`).join("")}</div>
+          <div class="closing-q"><i class="ti ti-question-mark" aria-hidden="true" style="font-size:14px;margin-right:6px;vertical-align:-1px;"></i>${esc(d.q)}</div>
+          ${d.proofs.length?`<div class="pills">${d.proofs.map(p=>`<span class="pill">${esc(p)}</span>`).join("")}</div>`:""}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function toggleCard(i){if(editingIdx===i)return;openCards.has(i)?openCards.delete(i):openCards.add(i);render();}
+function startEdit(i){editingIdx=i;openCards.add(i);render();setTimeout(()=>{const el=document.getElementById("e-obj");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},50);}
+function cancelEdit(){editingIdx=null;render();}
+function saveEdit(i){
+  const obj=document.getElementById("e-obj").value.trim();
+  const linesRaw=document.getElementById("e-lines").value;
+  const q=document.getElementById("e-q").value.trim();
+  const proofsRaw=document.getElementById("e-proofs").value;
+  if(!obj||!q){showToast("Objection and question can't be empty.");return;}
+  DATA[i]={...DATA[i],obj,lines:linesRaw.split("\n").map(l=>l.trim()).filter(Boolean),q,proofs:proofsRaw.split(",").map(p=>p.trim()).filter(Boolean)};
+  editingIdx=null;render();showToast("Saved.");
+}
+
+function exportHTML(){
+  const dataJSON=JSON.stringify(DATA);
+  const html=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alison AI — Objection Handler</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f3;color:#1a1a1a;padding:1.5rem 1rem;}
+.wrap{max-width:720px;margin:0 auto;}
+h1{font-size:18px;font-weight:500;margin-bottom:4px;color:#1a1a1a;}
+.subtitle{font-size:13px;color:#999;margin-bottom:1.25rem;}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1rem;}
+.toolbar input{flex:1;font-size:14px;padding:8px 12px;border-radius:999px;border:0.5px solid #ddd;background:#fff;color:#1a1a1a;outline:none;}
+.toolbar input:focus{border-color:#85B7EB;}
+.export-btn{font-size:13px;font-weight:500;padding:7px 16px;border-radius:999px;border:0.5px solid #85B7EB;background:#E6F1FB;color:#0C447C;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.export-btn:hover{background:#dbeafe;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.tab{font-size:13px;font-weight:500;padding:6px 14px;border-radius:999px;border:0.5px solid #ddd;background:#fff;color:#666;cursor:pointer;}
+.tab.active-all{background:#f0f0ee;color:#1a1a1a;border-color:#bbb;}
+.tab.active-timing{background:#E6F1FB;color:#0C447C;border-color:#85B7EB;}
+.tab.active-budget{background:#EAF3DE;color:#3B6D11;border-color:#97C459;}
+.tab.active-competitor{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;}
+.tab.active-noneed{background:#FAEEDA;color:#633806;border-color:#EF9F27;}
+.tab.active-trust{background:#FAECE7;color:#712B13;border-color:#F0997B;}
+.count{font-size:12px;color:#aaa;margin-bottom:1rem;}
+.cards{display:flex;flex-direction:column;gap:8px;}
+.card{border:0.5px solid #e5e5e5;border-radius:12px;background:#fff;overflow:hidden;}
+.card.editing{border-color:#378ADD;}
+.card-header{display:flex;align-items:center;padding:12px 16px;gap:10px;cursor:pointer;user-select:none;}
+.card-header:hover{background:#fafaf8;}
+.badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;}
+.badge-timing{background:#E6F1FB;color:#185FA5;}
+.badge-budget{background:#EAF3DE;color:#3B6D11;}
+.badge-competitor{background:#EEEDFE;color:#534AB7;}
+.badge-noneed{background:#FAEEDA;color:#854F0B;}
+.badge-trust{background:#FAECE7;color:#993C1D;}
+.obj-text{font-size:13.5px;color:#888;font-style:italic;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.edit-icon{font-size:15px;color:#bbb;flex-shrink:0;padding:2px 4px;border-radius:6px;cursor:pointer;}
+.edit-icon:hover{background:#f0f0ee;color:#1a1a1a;}
+.chev{font-size:16px;color:#bbb;transition:transform 0.2s;flex-shrink:0;}
+.chev.open{transform:rotate(180deg);}
+.card-body{border-top:0.5px solid #f0f0ee;display:none;}
+.card-body.open{display:block;}
+.sec{padding:14px 16px;}
+.sec-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:#bbb;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.lines p{font-size:15px;color:#1a1a1a;line-height:1.8;margin-bottom:6px;}
+.lines p:last-child{margin-bottom:0;}
+.closing-q{margin-top:12px;padding:10px 14px;border-left:2px solid #378ADD;border-radius:0 8px 8px 0;background:#E6F1FB;font-size:14px;font-weight:500;color:#0C447C;line-height:1.6;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.pill{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#f5f5f3;color:#888;border:0.5px solid #e5e5e5;}
+.edit-form{padding:16px;}
+.edit-form label{font-size:12px;font-weight:500;color:#aaa;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:5px;margin-top:14px;}
+.edit-form label:first-child{margin-top:0;}
+.edit-form input,.edit-form textarea{width:100%;font-size:14px;padding:8px 12px;border-radius:8px;border:0.5px solid #ddd;background:#fff;color:#1a1a1a;resize:vertical;line-height:1.6;font-family:inherit;outline:none;}
+.edit-form input:focus,.edit-form textarea:focus{border-color:#85B7EB;}
+.edit-form textarea{min-height:72px;}
+.sub{font-size:12px;color:#bbb;font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px;}
+.edit-actions{display:flex;gap:8px;margin-top:16px;}
+.btn{font-size:13px;font-weight:500;padding:7px 16px;border-radius:999px;border:0.5px solid #ddd;background:#fff;color:#1a1a1a;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.btn-save{background:#EAF3DE;color:#3B6D11;border-color:#97C459;}
+.btn-cancel{background:#f5f5f3;color:#888;}
+.empty{text-align:center;padding:2rem;font-size:14px;color:#bbb;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;font-size:13px;padding:8px 18px;border-radius:999px;opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Alison AI — Objection Handler</h1>
+  <p class="subtitle">Cold call cheat sheet · ${DATA.length} objections · Click to expand</p>
+  <div class="toolbar">
+    <i class="ti ti-search" style="font-size:17px;color:#bbb;flex-shrink:0;"></i>
+    <input type="text" id="search" placeholder="Search objections..." oninput="render()"/>
+    <button class="export-btn" onclick="exportHTML()"><i class="ti ti-download"></i> Export</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="count" id="count"></div>
+  <div class="cards" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CATS=["all","timing","budget","competitor","noneed","trust"];
+const LABELS={all:"All",timing:"Timing",budget:"Budget",competitor:"Competitor",noneed:"No need",trust:"Trust"};
+let tab="all",openCards=new Set(),editingIdx=null;
+let DATA=${dataJSON};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function getFiltered(){const q=(document.getElementById("search").value||"").toLowerCase().trim();return DATA.map((d,i)=>({...d,_i:i})).filter(d=>{const mc=tab==="all"||d.cat===tab;const mq=!q||d.obj.toLowerCase().includes(q)||d.lines.join(" ").toLowerCase().includes(q)||d.q.toLowerCase().includes(q);return mc&&mq;});}
+function render(){const f=getFiltered();document.getElementById("count").textContent=f.length+" objection"+(f.length!==1?"s":"");const list=document.getElementById("list");if(!f.length){list.innerHTML='<div class="empty">No matches.</div>';return;}list.innerHTML=f.map(d=>{const i=d._i;const isO=openCards.has(i);const isE=editingIdx===i;if(isE){return\`<div class="card editing"><div class="card-header" onclick="toggleCard(\${i})"><span class="badge badge-\${d.cat}">\${LABELS[d.cat]}</span><span class="obj-text">"\${esc(d.obj)}"</span><span style="font-size:12px;color:#185FA5;font-weight:500;flex-shrink:0;">Editing</span></div><div class="card-body open"><div class="edit-form"><label>Objection</label><input type="text" id="e-obj" value="\${esc(d.obj)}"/><label>Response lines <span class="sub">(one per line)</span></label><textarea id="e-lines" rows="4">\${d.lines.map(l=>esc(l)).join("\\n")}</textarea><label>Closing question</label><input type="text" id="e-q" value="\${esc(d.q)}"/><label>Proof points <span class="sub">(comma separated)</span></label><input type="text" id="e-proofs" value="\${d.proofs.map(p=>esc(p)).join(", ")}"/><div class="edit-actions"><button class="btn btn-save" onclick="saveEdit(\${i})"><i class="ti ti-check"></i> Save</button><button class="btn btn-cancel" onclick="cancelEdit()"><i class="ti ti-x"></i> Cancel</button></div></div></div></div>\`;}return\`<div class="card"><div class="card-header" onclick="toggleCard(\${i})"><span class="badge badge-\${d.cat}">\${LABELS[d.cat]}</span><span class="obj-text">"\${esc(d.obj)}"</span><i class="ti ti-edit edit-icon" onclick="event.stopPropagation();startEdit(\${i})"></i><i class="ti ti-chevron-down chev \${isO?"open":""}"></i></div><div class="card-body \${isO?"open":""}"><div class="sec"><div class="sec-label"><i class="ti ti-message-2"></i> Say this</div><div class="lines">\${d.lines.map(l=>\`<p>\${esc(l)}</p>\`).join("")}</div><div class="closing-q"><i class="ti ti-question-mark" style="font-size:14px;margin-right:6px;vertical-align:-1px;"></i>\${esc(d.q)}</div>\${d.proofs.length?\`<div class="pills">\${d.proofs.map(p=>\`<span class="pill">\${esc(p)}</span>\`).join("")}</div>":""}</div></div></div>\`;}).join("");}
+function toggleCard(i){if(editingIdx===i)return;openCards.has(i)?openCards.delete(i):openCards.add(i);render();}
+function startEdit(i){editingIdx=i;openCards.add(i);render();setTimeout(()=>{const el=document.getElementById("e-obj");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},50);}
+function cancelEdit(){editingIdx=null;render();}
+function saveEdit(i){const obj=document.getElementById("e-obj").value.trim();const linesRaw=document.getElementById("e-lines").value;const q=document.getElementById("e-q").value.trim();const proofsRaw=document.getElementById("e-proofs").value;if(!obj||!q){showToast("Objection and question can't be empty.");return;}DATA[i]={...DATA[i],obj,lines:linesRaw.split("\\n").map(l=>l.trim()).filter(Boolean),q,proofs:proofsRaw.split(",").map(p=>p.trim()).filter(Boolean)};editingIdx=null;render();showToast("Saved.");}
+function exportHTML(){const d=JSON.stringify(DATA);const blob=new Blob([document.documentElement.outerHTML.replace("let DATA="+JSON.stringify(DATA),"let DATA="+d)],{type:"text/html"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="alison_objections.html";a.click();showToast("Downloaded.");}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000);}
+function renderTabs(){const counts={};CATS.forEach(c=>{counts[c]=c==="all"?DATA.length:DATA.filter(d=>d.cat===c).length;});document.getElementById("tabs").innerHTML=CATS.map(c=>\`<button class="tab \${tab===c?"active-"+c:""}" onclick="setTab('\${c}')">\${LABELS[c]} <span style="opacity:0.6;font-weight:400;">\${counts[c]}</span></button>\`).join("");}
+function setTab(c){tab=c;openCards.clear();editingIdx=null;document.getElementById("search").value="";renderTabs();render();}
+renderTabs();render();
+<\/script>
+</body>
+</html>`;
+  const blob=new Blob([html],{type:"text/html"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="alison_objections.html";
+  a.click();
+  showToast("Downloaded with your edits.");
+}
+
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000);}
+function renderTabs(){
+  const counts={};
+  CATS.forEach(c=>{counts[c]=c==="all"?DATA.length:DATA.filter(d=>d.cat===c).length;});
+  document.getElementById("tabs").innerHTML=CATS.map(c=>
+    `<button class="tab ${tab===c?"active-"+c:""}" onclick="setTab('${c}')">${LABELS[c]} <span style="opacity:0.6;font-weight:400;">${counts[c]}</span></button>`
+  ).join("");
+}
+function setTab(c){tab=c;openCards.clear();editingIdx=null;document.getElementById("search").value="";renderTabs();render();}
+renderTabs();render();
+</script>
